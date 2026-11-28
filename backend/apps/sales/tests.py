@@ -1104,3 +1104,80 @@ class VerifactuQRTests(TestCase):
         self.assertEqual(contexto['qr_leyenda_no_verifactu'], LEYENDA_NO_VERIFACTU)
         self.assertIn('numserie=FACT-2026-0001', contexto['qr_url'])
         self.assertTrue(contexto['qr_imagen'].startswith('data:image/png;base64,'))
+
+
+class DescargaPDFFacturasTests(TestCase):
+    """La descarga devuelve el PDF (ordinaria y rectificativa sin venta)."""
+
+    def setUp(self):
+        from datetime import date
+        from decimal import Decimal
+
+        from apps.accounting.models import CuentaContable, PlanContableDefault
+        from apps.bank.models import BancoCuenta
+
+        PlanContableDefault.crear_plan_base()
+        self.admin = User.objects.create_superuser(
+            username='admin', email='admin@eurocar.local',
+            password='admin123!', rol='ADMIN',
+        )
+        BancoCuenta.objects.create(
+            nombre='Santander', iban='ES9121000418450200051332',
+            cuenta_contable=CuentaContable.objects.get(codigo='572'),
+        )
+        self.vehiculo = Vehiculo.objects.create(
+            matricula='1234ABC', bastidor='WVWZZZ3CZWE123456',
+            marca='Volkswagen', modelo='Golf', anio=2020,
+            combustible='DIESEL', kilometraje=90000, tipo_dano='ACCIDENTAL',
+            etiqueta_ambiental='C', estado='VENDIDO',
+            fecha_adquisicion=date(2026, 10, 1),
+            precio_subasta=Decimal('8150.00'), created_by=self.admin,
+        )
+        self.venta = VentaVehiculo.objects.create(
+            vehiculo=self.vehiculo, tipo_cliente='PARTICULAR',
+            cliente_nombre='Carlos Ruiz', cliente_dni='12345678A',
+            cliente_direccion='Calle Mayor 1', cliente_poblacion='Madrid',
+            cliente_provincia='Madrid', cliente_cp='28001',
+            cliente_telefono='612345678', fecha_venta=date(2026, 11, 20),
+            metodo_pago='TRANSFERENCIA', precio_venta=Decimal('11500.00'),
+            coste_total=Decimal('8150.00'), created_by=self.admin,
+        )
+        self.factura = FacturaVenta.objects.create(
+            venta=self.venta, codigo_factura='FACT-2026-0001',
+            tipo_factura='ORDINARIA', fecha_operacion=date(2026, 11, 28),
+            cliente_nombre='Carlos Ruiz', cliente_nif='12345678A',
+            precio_venta_total=Decimal('11500.00'),
+            base_imponible_rebu=Decimal('2768.60'),
+            iva_repercutido=Decimal('581.41'),
+        )
+        self.rectificativa = FacturaVenta.objects.create(
+            venta=None, factura_rectificada=self.factura,
+            codigo_factura='R-2026-0001', tipo_factura='R4',
+            fecha_operacion=date(2026, 11, 28),
+            cliente_nombre='Carlos Ruiz', cliente_nif='12345678A',
+            precio_venta_total=Decimal('-11500.00'),
+            base_imponible_rebu=Decimal('-2768.60'),
+            iva_repercutido=Decimal('-581.41'),
+        )
+        self.client.force_login(self.admin)
+
+    def _comprobar_pdf(self, factura):
+        respuesta = self.client.get(
+            reverse('sales:factura_pdf', args=[factura.pk])
+        )
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta['Content-Type'], 'application/pdf')
+        self.assertIn('attachment', respuesta['Content-Disposition'])
+        self.assertIn(factura.codigo_factura, respuesta['Content-Disposition'])
+        contenido = b''.join(respuesta.streaming_content) if respuesta.streaming else respuesta.content
+        self.assertTrue(contenido.startswith(b'%PDF'), contenido[:20])
+        return contenido
+
+    def test_la_factura_ordinaria_se_descarga(self):
+        self._comprobar_pdf(self.factura)
+
+    def test_la_rectificativa_sin_venta_se_descarga(self):
+        # Regresión: factura.venta es None y antes reventaba con NoneType
+        self.assertIsNone(self.rectificativa.venta)
+        pdf = self._comprobar_pdf(self.rectificativa)
+        self.assertGreater(len(pdf), 1000)

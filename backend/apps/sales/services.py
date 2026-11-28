@@ -214,33 +214,30 @@ def crear_factura_venta(venta, usuario):
     return factura
 
 
-def generar_pdf_factura(factura):
+def render_pdf_factura(factura):
+    """Devuelve los bytes del PDF de una factura REBU (sin guardarlo).
+
+    Se usa tanto al generar la factura como en la descarga directa, para que
+    el navegador reciba el PDF en el momento y no dependa del almacenamiento.
     """
-    Genera el PDF de una factura REBU.
-    
-    Args:
-        factura: FacturaVenta
-    
-    Returns:
-        Archivo PDF generado
-    """
-    venta = factura.venta
-    vehiculo = venta.vehiculo
-    
     from .verifactu import contexto_qr_factura
 
     context = {
         'factura': factura,
-        'venta': venta,
-        'vehiculo': vehiculo,
+        'venta': factura.venta,
+        'vehiculo': factura.vehiculo,
         'empresa': EMPRESA,
         **contexto_qr_factura(factura),
     }
-    
+
     html_string = render_to_string('sales/factura_rebu.html', context)
-    
+    return _render_pdf(html_string)
+
+
+def generar_pdf_factura(factura):
+    """Genera el PDF de una factura REBU y lo guarda en el almacenamiento."""
     ruta = f'facturas/{factura.codigo_factura}.pdf'
-    return _guardar_en_storage(ruta, _render_pdf(html_string))
+    return _guardar_en_storage(ruta, render_pdf_factura(factura))
 
 
 def crear_factura_rectificativa(factura_original, tipo, motivo, usuario):
@@ -313,31 +310,29 @@ def crear_factura_rectificativa(factura_original, tipo, motivo, usuario):
     return factura_rect
 
 
-def generar_pdf_factura_rectificativa(factura):
+def render_pdf_factura_rectificativa(factura):
+    """Devuelve los bytes del PDF de una rectificativa (sin guardarlo).
+
+    La rectificativa puede no tener venta propia (factura.venta es None): el
+    vehículo se obtiene de la propiedad `factura.vehiculo`, que mira la
+    factura rectificada. Antes se hacía `venta.vehiculo` y reventaba.
     """
-    Genera el PDF de una factura rectificativa.
-    
-    Args:
-        factura: FacturaVenta rectificativa
-    
-    Returns:
-        Archivo PDF generado
-    """
-    original = factura.factura_rectificada or factura
-    venta = original.venta
-    vehiculo = venta.vehiculo if venta else None
-    
     from .verifactu import contexto_qr_factura
 
+    original = factura.factura_rectificada or factura
     context = {
         'factura': factura,
-        'venta': venta,
-        'vehiculo': vehiculo,
+        'venta': original.venta,
+        'vehiculo': factura.vehiculo,
         'empresa': EMPRESA,
         **contexto_qr_factura(factura),
     }
-    
+
     html_string = render_to_string('sales/factura_rectificativa.html', context)
-    
+    return _render_pdf(html_string)
+
+
+def generar_pdf_factura_rectificativa(factura):
+    """Genera el PDF de una rectificativa y lo guarda en el almacenamiento."""
     ruta = f'facturas/{factura.codigo_factura}.pdf'
-    return _guardar_en_storage(ruta, _render_pdf(html_string))
+    return _guardar_en_storage(ruta, render_pdf_factura_rectificativa(factura))

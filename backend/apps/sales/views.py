@@ -604,17 +604,46 @@ def factura_generar(request, pk):
 
 @login_required
 def factura_generar_pdf(request, pk):
-    """Regenerar el PDF de una factura existente."""
+    """Descarga el PDF de la factura (ordinaria o rectificativa).
+
+    Se devuelve el PDF en la propia respuesta (`application/pdf`): antes solo
+    se generaba, se guardaba y se recargaba la ficha, así que el navegador no
+    descargaba nada. Sirve también para las rectificativas, que no tienen
+    venta propia.
+    """
+    from django.http import HttpResponse
+
+    from .services import (
+        render_pdf_factura, render_pdf_factura_rectificativa,
+    )
+
     factura = get_object_or_404(FacturaVenta, pk=pk)
-    
+
     try:
-        from .services import generar_pdf_factura
-        generar_pdf_factura(factura)
-        messages.success(request, f'PDF de {factura.codigo_factura} generado correctamente.')
+        if factura.tipo_factura in ('R1', 'R4'):
+            pdf_bytes = render_pdf_factura_rectificativa(factura)
+        else:
+            pdf_bytes = render_pdf_factura(factura)
     except Exception as e:
         messages.error(request, f'Error al generar el PDF: {str(e)}')
-    
-    return redirect('sales:factura_detail', pk=pk)
+        return redirect('sales:factura_detail', pk=pk)
+
+    # Se guarda también en el almacenamiento (R2/Media) para dejar constancia;
+    # si fallara, la descarga ya está hecha y no se interrumpe.
+    try:
+        from .services import _guardar_en_storage
+
+        _guardar_en_storage(
+            f'facturas/{factura.codigo_factura}.pdf', pdf_bytes,
+        )
+    except Exception:
+        pass
+
+    respuesta = HttpResponse(pdf_bytes, content_type='application/pdf')
+    respuesta['Content-Disposition'] = (
+        f'attachment; filename="{factura.codigo_factura}.pdf"'
+    )
+    return respuesta
 
 
 @login_required
