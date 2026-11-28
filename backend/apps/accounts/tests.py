@@ -129,3 +129,93 @@ class GestionUsuariosTest(TestCase):
         self.operario.refresh_from_db()
         self.assertFalse(self.operario.is_locked)
         self.assertEqual(self.operario.failed_login_attempts, 0)
+
+
+class CrearUsuarioMaestroTests(TestCase):
+    """El usuario maestro tiene control total y se puede repetir sin duplicar."""
+
+    def test_crea_un_superusuario_con_rol_admin(self):
+        from django.core.management import call_command
+
+        from apps.accounts.models import User
+
+        call_command(
+            'crear_usuario_maestro',
+            '--username', 'direccion',
+            '--email', 'direccion@rcarrogil.com',
+            '--nombre', 'Vicente Parra',
+            '--password', 'ClaveMaestra2026!',
+            verbosity=0,
+        )
+
+        usuario = User.objects.get(username='direccion')
+        self.assertTrue(usuario.is_superuser)
+        self.assertTrue(usuario.is_staff)
+        self.assertTrue(usuario.is_active)
+        self.assertEqual(usuario.rol, 'ADMIN')
+        self.assertEqual(usuario.first_name, 'Vicente')
+        self.assertEqual(usuario.last_name, 'Parra')
+        self.assertTrue(usuario.check_password('ClaveMaestra2026!'))
+
+    def test_no_duplica_y_asegura_permisos(self):
+        from django.core.management import call_command
+
+        from apps.accounts.models import User
+
+        User.objects.create_user(
+            username='direccion', email='', password='OtraClave123!',
+            rol='VENDEDOR',
+        )
+
+        call_command(
+            'crear_usuario_maestro',
+            '--username', 'direccion',
+            '--password', 'ClaveMaestra2026!',
+            verbosity=0,
+        )
+
+        self.assertEqual(User.objects.filter(username='direccion').count(), 1)
+        usuario = User.objects.get(username='direccion')
+        self.assertTrue(usuario.is_superuser)
+        self.assertEqual(usuario.rol, 'ADMIN')
+        self.assertTrue(usuario.check_password('ClaveMaestra2026!'))
+
+    def test_la_contrasena_generada_se_muestra_una_vez_y_sirve(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        from apps.accounts.models import User
+
+        salida = StringIO()
+        call_command(
+            'crear_usuario_maestro',
+            '--username', 'direccion',
+            '--generar',
+            verbosity=0,
+            stdout=salida,
+        )
+
+        usuario = User.objects.get(username='direccion')
+        self.assertTrue(usuario.is_superuser)
+
+        # La contraseña aparece en la salida (una sola vez) y valida
+        lineas = [l.strip() for l in salida.getvalue().splitlines()]
+        candidatas = [l for l in lineas if len(l) >= 16 and ' ' not in l]
+        self.assertTrue(candidatas, lineas)
+        self.assertTrue(
+            any(usuario.check_password(c) for c in candidatas),
+            'La contraseña mostrada no valida',
+        )
+
+    def test_rechaza_contrasenas_cortas(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+
+        with self.assertRaises(CommandError):
+            call_command(
+                'crear_usuario_maestro',
+                '--username', 'corto',
+                '--password', 'corta',
+                verbosity=0,
+            )

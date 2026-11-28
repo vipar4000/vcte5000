@@ -105,6 +105,36 @@ curl -fsS -o /dev/null -w '%{http_code}\n' https://<dominio>/erp/   # 200
 Y en la aplicación: entrar con un usuario real, abrir una venta y **generar un
 contrato en PDF** (valida el motor de PDF y el almacenamiento de media).
 
+### 4.1 Usuario maestro (control total)
+
+Cada entorno (staging y producción) tiene su propia base de datos, así que el
+usuario maestro se crea **en cada uno** con el mismo comando:
+
+```bash
+python manage.py crear_usuario_maestro \
+    --username direccion \
+    --email direccion@rcarrogil.com \
+    --nombre "Dirección"
+```
+
+- Pide la contraseña dos veces por teclado (mínimo 12 caracteres) y no queda en
+  el historial del shell ni en los logs.
+- Si se prefiere una generada: añadir `--generar` (se muestra **una sola vez**).
+- Crea el usuario como **superusuario** (acceso a `/admin/`) y con **rol ADMIN**
+  del ERP (todas las pantallas: anular, borrar, contabilidad, usuarios...).
+- Es **idempotente**: si el usuario ya existe, no lo duplica; le asegura los
+  permisos y, si se indica contraseña, la actualiza. Sirve también para
+  recuperar el acceso si se pierde la contraseña.
+
+Entrada:
+
+- ERP: `https://<dominio>/erp/`
+- Administración técnica: `https://<dominio>/admin/`
+
+> Guardar la contraseña en un gestor de contraseñas. No enviarla por correo ni
+> por chat. Para dar de baja a alguien del equipo, desactivar **solo** su
+> usuario (no compartir el maestro).
+
 ## 5. Respaldos y restauración [manual]
 
 `.github/workflows/backup.yml` hace `pg_dump` diario a las 04:00 UTC, verifica

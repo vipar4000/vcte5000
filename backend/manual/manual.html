@@ -234,6 +234,15 @@
     </table>
 
     <div class="info-box">
+        <strong>Usuario maestro (control total):</strong> para una cuenta que lo pueda
+        todo (superusuario y rol ADMIN), ejecute en el Shell del servidor:
+        <code>python manage.py crear_usuario_maestro --username direccion --email direccion@rcarrogil.com --nombre "Direccion"</code>.
+        Pide la contrasena dos veces (minimo 12 caracteres) y no la muestra; con <code>--generar</code>
+        la crea aleatoria y la ensena una sola vez. Es idempotente: si la cuenta ya existe le
+        asegura los permisos. Detalle en <code>PRODUCCION.md</code> (4.1).
+    </div>
+
+    <div class="info-box">
         <strong>⚙️ Admin tecnico</strong> es otra cosa: el panel de Django, para tareas
         avanzadas (modelos, permisos finos, tareas programadas, logs). Requiere que la
         cuenta sea <code>is_staff</code> y tiene su propio acceso. Para el dia a dia use

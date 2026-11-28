@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.utils import timezone
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import HttpResponse
@@ -794,7 +795,7 @@ def reserva_cancelar(request, pk):
                 banco_cuenta = reserva.banco_movimiento.banco_cuenta
                 movimiento = crear_movimiento_banco(
                     banco_cuenta=banco_cuenta,
-                    fecha=date.today(),
+                    fecha=timezone.localdate(),
                     concepto=f"Devolución reserva {reserva.vehiculo} - {reserva.cliente_nombre}",
                     tipo='EGRESO',
                     importe=reserva.importe_reserva,

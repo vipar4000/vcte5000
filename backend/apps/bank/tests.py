@@ -639,7 +639,9 @@ class BalanceConReservaYNominaTests(TestCase):
         reserva.refresh_from_db()
         self.assertEqual(reserva.estado, 'DEVUELTA')
 
-        balance = calcular_balance(date(2026, 11, 27))
+        from django.utils import timezone
+
+        balance = calcular_balance(timezone.localdate())
         self.assertEqual(balance['activo']['corriente']['anticipos_clientes'],
                          Decimal('0'))
 
