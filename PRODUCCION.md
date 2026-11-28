@@ -17,6 +17,24 @@ está listo (DEBUG activo, SECRET_KEY débil, SQLite, sin almacenamiento
 persistente, sin HTTPS obligatorio). Añadir `--estricto` para tratar también
 los avisos como fallo.
 
+## 0. Versiones y seguridad (Fase 1, ya en el código)
+
+- **Django 5.2 LTS** (soporte hasta abril de 2028) con DRF 3.18, django-axes 9,
+  django-csp 4, django-htmx 1.29 y Pillow 13. La versión de Python está fijada
+  a **3.11.9** en `render.yaml` (`PYTHON_VERSION`).
+- **CSP en modo informe** (`Content-Security-Policy-Report-Only`): no bloquea
+  nada, pero los avisos aparecen en la consola del navegador. Antes de activarla
+  de verdad (`CONTENT_SECURITY_POLICY`), revisar los reportes con los flujos
+  principales (ERP, catálogo, PDFs).
+- **Límite de peticiones**: la API pública devuelve 429 si una IP supera 120
+  peticiones/minuto (240 en la ficha de un vehículo) y la API DRF tiene
+  `DEFAULT_THROTTLE_RATES` (60/min anónimo, 600/min usuario).
+- **Sentry (opcional)**: definir `SENTRY_DSN` en Render y, si se quiere,
+  `SENTRY_ENVIRONMENT` y `SENTRY_TRACES_RATE`. Sin DSN no se inicializa y no
+  afecta al arranque. Los errores llegan con URL y usuario, sin datos de cliente.
+- El login de un **ADMIN** va siempre al dashboard (antes un superusuario caía
+  en el kiosco porque `is_operario` incluye a los superusuarios).
+
 ## 1. Almacenamiento de archivos (bloqueante) [manual]
 
 > **Paso a paso detallado (con capturas del panel): [`GUIA_R2.md`](GUIA_R2.md).**

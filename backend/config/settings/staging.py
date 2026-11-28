@@ -20,7 +20,14 @@ CELERY_RESULT_BACKEND = None
 # Sin manifest: los assets de la SPA Vue (backend/static/web) se referencian
 # por nombre en index.html; el manifest renombraría los archivos y rompería la SPA.
 MIDDLEWARE.insert(0, 'whitenoise.middleware.WhiteNoiseMiddleware')
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+    },
+}
 
 # --- Media (PDFs de facturas, contratos, fotos) ------------------------------
 # Sin bucket, los archivos van al disco local de Render (efímero) y esta
@@ -31,7 +38,9 @@ SERVE_MEDIA_LOCAL = True
 # Si se define AWS_STORAGE_BUCKET_NAME, se usa R2/S3 igual que en producción y
 # los archivos persisten entre despliegues (mismo bloque que production.py).
 if os.environ.get('AWS_STORAGE_BUCKET_NAME'):
-    DEFAULT_FILE_STORAGE = 'storages.backends.s3.S3Storage'
+    STORAGES['default'] = {
+        'BACKEND': 'storages.backends.s3.S3Storage',
+    }
     AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME')
     AWS_S3_ACCESS_KEY_ID = os.environ.get('AWS_S3_ACCESS_KEY_ID') or os.environ.get('AWS_ACCESS_KEY_ID')
     AWS_S3_SECRET_ACCESS_KEY = os.environ.get('AWS_S3_SECRET_ACCESS_KEY') or os.environ.get('AWS_SECRET_ACCESS_KEY')
@@ -55,3 +64,7 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Email backend para staging (consola/logs)
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# Sentry: solo si hay DSN configurado (staging puede no tenerlo)
+from config.sentry import init_sentry  # noqa: E402
+init_sentry()

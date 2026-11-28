@@ -6,6 +6,7 @@ from django.utils import timezone
 from django.conf import settings
 from apps.vehicles.models import Vehiculo, ImagenVehiculo
 from apps.sales.models import VentaVehiculo
+from apps.core.throttling import limitar_peticiones
 
 
 def is_html_request(request):
@@ -39,6 +40,7 @@ def api_ping(request):
     return HttpResponse("OK", content_type="text/plain", status=200)
 
 
+@limitar_peticiones(limite=120, ventana=60)
 def api_vehiculos_public(request):
     """API pública para listar vehículos en venta."""
     # EN_VENTA + los vendidos de los últimos 30 días (con etiqueta VENDIDO)
@@ -127,6 +129,7 @@ def api_vehiculos_public(request):
     })
 
 
+@limitar_peticiones(limite=240, ventana=60)
 def api_vehiculo_detalle(request, pk):
     """API pública para detalle de un vehículo."""
     try:
@@ -180,6 +183,7 @@ def api_vehiculo_detalle(request, pk):
         return JsonResponse({'error': 'Vehículo no encontrado'}, status=404)
 
 
+@limitar_peticiones(limite=120, ventana=60)
 def api_marcas(request):
     """API pública para listar marcas disponibles."""
     marcas = (

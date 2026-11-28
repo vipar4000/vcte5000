@@ -1,8 +1,8 @@
-# Django Core
-Django==4.2.8
-djangorestframework==3.14.0
-django-cors-headers==4.3.1
-django-environ==0.11.2
+# Django Core — 5.2 LTS (soporte hasta abril de 2028)
+Django==5.2.19
+djangorestframework==3.18.3
+django-cors-headers==4.9.0
+django-environ==0.14.0
 dj-database-url==2.1.0
 
 # Database
@@ -21,22 +21,22 @@ weasyprint==69.0
 xhtml2pdf==0.2.17
 
 # Images
-Pillow==10.1.0
+Pillow==13.0.0
 
 # Accounting
 
 # Utilities
-django-cleanup==8.0.0
-django-storages==1.14.2
+django-cleanup==9.0.0
+django-storages==1.14.6
 boto3==1.34.69
 python-dateutil==2.8.2
 
 # Security
-django-axes==7.1.0
-django-csp==3.7
+django-axes==9.1.0
+django-csp==4.0
 
 # HTMX
-django-htmx==1.17.0
+django-htmx==1.29.0
 
 # QR Code
 qrcode[pil]==7.4.2
@@ -46,5 +46,8 @@ lxml==6.1.1
 cryptography==50.0.0
 
 # Production
-whitenoise==6.6.0
-gunicorn==21.2.0
+whitenoise==6.12.0
+gunicorn==23.0.0
+
+# Monitorización de errores (opcional: solo si SENTRY_DSN existe)
+sentry-sdk[django]==3.0.1

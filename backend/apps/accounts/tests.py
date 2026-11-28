@@ -219,3 +219,40 @@ class CrearUsuarioMaestroTests(TestCase):
                 '--password', 'corta',
                 verbosity=0,
             )
+
+
+class RedireccionTrasLoginTests(TestCase):
+    """Un ADMIN entra al dashboard, nunca al kiosco (is_operario lo incluye)."""
+
+    def test_el_admin_va_al_dashboard(self):
+        from apps.accounts.models import User
+
+        User.objects.create_superuser(
+            username='direccion', email='direccion@rcarrogil.com',
+            password='ClaveMaestra2026!', rol='ADMIN',
+        )
+
+        respuesta = self.client.post('/erp/accounts/login/', {
+            'username': 'direccion',
+            'password': 'ClaveMaestra2026!',
+        })
+
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(respuesta.url, reverse('home'))
+        self.assertNotIn('kiosco', respuesta.url)
+
+    def test_el_operario_si_va_al_kiosco(self):
+        from apps.accounts.models import User
+
+        User.objects.create_user(
+            username='mecanico1', email='m@eurocar.local',
+            password='mecanico123!', rol='OPERARIO',
+        )
+
+        respuesta = self.client.post('/erp/accounts/login/', {
+            'username': 'mecanico1',
+            'password': 'mecanico123!',
+        })
+
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn('kiosco', respuesta.url)

@@ -50,11 +50,20 @@ X_FRAME_OPTIONS = 'DENY'
 # Sin manifest: los assets de la SPA Vue (backend/static/web) se referencian
 # por nombre en index.html; el manifest renombraría los archivos y rompería la SPA.
 MIDDLEWARE.insert(0, 'whitenoise.middleware.WhiteNoiseMiddleware')
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+    },
+}
 
 # Media storage (S3-compatible: R2, B2, Wasabi, AWS S3) - solo activo si hay bucket
 if os.environ.get('AWS_STORAGE_BUCKET_NAME'):
-    DEFAULT_FILE_STORAGE = 'storages.backends.s3.S3Storage'
+    STORAGES['default'] = {
+        'BACKEND': 'storages.backends.s3.S3Storage',
+    }
     AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME')
     AWS_S3_ACCESS_KEY_ID = os.environ.get('AWS_S3_ACCESS_KEY_ID') or os.environ.get('AWS_ACCESS_KEY_ID')
     AWS_S3_SECRET_ACCESS_KEY = os.environ.get('AWS_S3_SECRET_ACCESS_KEY') or os.environ.get('AWS_SECRET_ACCESS_KEY')
@@ -92,6 +101,11 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'R Car Rogil <vipar4000@gmail.com>')
+
+# Sentry (opcional): si SENTRY_DSN está definido, se envían los errores
+# con contexto (usuario, URL, versión). Sin DSN no se inicializa.
+from config.sentry import init_sentry  # noqa: E402
+init_sentry()
 
 # Logging to console (Render captures stdout)
 LOGGING = {

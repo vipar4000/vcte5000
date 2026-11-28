@@ -42,10 +42,16 @@ services:
         value: .onrender.com,localhost,staging.rogil.co
       - key: CSRF_TRUSTED_ORIGINS
         value: https://staging.rogil.co
+      - key: PYTHON_VERSION
+        value: 3.11.9
       - key: SECRET_KEY
         sync: false
       - key: DATABASE_URL
         sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: SENTRY_ENVIRONMENT
+        value: staging
 
   # ------------------------------------------------------------- PRODUCCION
   # DESACTIVADA: requiere método de pago en Render. Para activarla, quite el
@@ -73,10 +79,16 @@ services:
   #     # Dominio temporal: no meter en la lista de preload de los navegadores.
   #     - key: HSTS_PRELOAD
   #       value: "false"
+  #     - key: PYTHON_VERSION
+  #       value: 3.11.9
   #     - key: SECRET_KEY
   #       sync: false
   #     - key: DATABASE_URL
   #       sync: false
+  #     - key: SENTRY_DSN
+  #       sync: false
+  #     - key: SENTRY_ENVIRONMENT
+  #       value: production
   #     # AWS_* (R2 para fotos y facturas) se añaden en el dashboard cuando
   #     # exista el bucket; sin ellas, la media se guarda en disco y se pierde
   #     # en cada despliegue.

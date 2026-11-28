@@ -168,3 +168,36 @@ class LimpiarDatosPruebaTests(TestCase):
         )
         self.assertEqual(CuentaContable.objects.count(), self.cuentas_antes)
         self.assertTrue(CuentaContable.objects.filter(codigo='572').exists())
+
+
+class SeguridadProduccionTests(TestCase):
+    """CSP en modo informe, límite de peticiones y Sentry."""
+
+    def test_la_csp_va_en_modo_report_only(self):
+        respuesta = self.client.get('/erp/accounts/login/')
+        cabecera = respuesta.headers.get('Content-Security-Policy-Report-Only')
+        self.assertIsNotNone(cabecera, 'Falta la cabecera CSP report-only')
+        self.assertIn("default-src 'self'", cabecera)
+        self.assertIn("frame-ancestors 'none'", cabecera)
+
+    def test_el_limitador_corta_al_superar_el_maximo(self):
+        from django.http import HttpResponse
+        from django.test import RequestFactory
+
+        from apps.core.throttling import limitar_peticiones
+
+        @limitar_peticiones(limite=2, ventana=60)
+        def vista(request):
+            return HttpResponse('ok')
+
+        fabrica = RequestFactory()
+        codigos = [
+            vista(fabrica.get('/api/vehiculos/')).status_code
+            for _ in range(3)
+        ]
+        self.assertEqual(codigos, [200, 200, 429])
+
+    def test_sentry_sin_dsn_no_se_inicializa(self):
+        from config.sentry import init_sentry
+
+        self.assertFalse(init_sentry())

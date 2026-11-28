@@ -48,7 +48,11 @@ def login_view(request):
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
                 return redirect(next_url)
             
-            if user.is_operario:
+            # El orden importa: `is_operario` también es True para los
+            # superusuarios, así que el ADMIN debe comprobarse primero.
+            if user.is_admin:
+                return redirect('home')
+            elif user.is_operario:
                 return redirect('attendance:kiosco')
             elif user.is_vendedor:
                 return redirect('sales:list')

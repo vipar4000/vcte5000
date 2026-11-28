@@ -69,3 +69,11 @@ LOGGING = {
         },
     },
 }
+
+# Sin Redis en desarrollo: caché en memoria (también para los tests)
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'development-cache',
+    }
+}
