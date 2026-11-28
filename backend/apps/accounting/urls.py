@@ -29,6 +29,8 @@ urlpatterns = [
     path('informes/libro-diario/', report_views.libro_diario_view, name='libro_diario'),
     path('informes/libro-mayor/', report_views.libro_mayor_view, name='libro_mayor'),
     path('informes/existencias/', report_views.existencias_view, name='existencias'),
+    path('informes/modelo-111/', report_views.modelo_111_view, name='modelo_111'),
+    path('informes/modelo-190/', report_views.modelo_190_view, name='modelo_190'),
     path('exportar/facturas-compra-csv/', export_views.exportar_facturas_compra_csv, name='export_facturas_compra_csv'),
     
     # Exportación fiscal

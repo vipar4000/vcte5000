@@ -218,6 +218,31 @@ SESSION_COOKIE_AGE = 3600  # 1 hour
 SESSION_SAVE_EVERY_REQUEST = True
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
+# ── Datos mercantiles del titular ───────────────────────────────────────────
+# Se usan en el QR de VeriFactu y en las páginas legales de la web. Se pueden
+# sobreescribir por entorno sin tocar el código.
+EMPRESA = {
+    'nombre': env('EMPRESA_NOMBRE', default='R CAR ROGIL, S.L.'),
+    'nombre_comercial': env('EMPRESA_NOMBRE_COMERCIAL', default='R Car Rogil'),
+    'nif': env('EMPRESA_NIF', default='B26729731'),
+    'domicilio': env('EMPRESA_DOMICILIO', default='Calle Brasil 9'),
+    'cp': env('EMPRESA_CP', default='28806'),
+    'ciudad': env('EMPRESA_CIUDAD', default='Alcalá de Henares'),
+    'provincia': env('EMPRESA_PROVINCIA', default='Madrid'),
+    'pais': env('EMPRESA_PAIS', default='España'),
+    'telefono': env('EMPRESA_TELEFONO', default='+34 722 81 7617'),
+    'email': env('EMPRESA_EMAIL', default='info@rcarrogil.com'),
+    'web': env('EMPRESA_WEB', default='https://rogil.co'),
+    'registro': env(
+        'EMPRESA_REGISTRO',
+        default=(
+            'Inscrita en el Registro Mercantil de Madrid, tomo 45.123, '
+            'folio 1, hoja M-123456'
+        ),
+    ),
+    'cnae': env('EMPRESA_CNAE', default='4511 - Venta de automóviles y vehículos ligeros'),
+}
+
 # ── Content Security Policy (django-csp 4.x) ────────────────────────────────
 # De momento SOLO en modo informativo (`Content-Security-Policy-Report-Only`):
 # no bloquea nada, pero deja en la consola del navegador lo que habría que

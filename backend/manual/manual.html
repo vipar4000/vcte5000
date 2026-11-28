@@ -112,6 +112,7 @@
                 <li><a href="#capitulo-15-1"><span class="chapter-num">15.1</span> Cuenta de Resultados (PyG Pymes)</a></li>
                 <li><a href="#capitulo-15-2"><span class="chapter-num">15.2</span> Balance de Situacion</a></li>
                 <li><a href="#capitulo-15-3"><span class="chapter-num">15.3</span> Libro de IVA (Modelo 303/390)</a></li>
+                <li><a href="#capitulo-15-3">15.3.x &nbsp; Modelos 111 y 190 (retenciones de nómina)</a></li>
                 <li><a href="#capitulo-15-4"><span class="chapter-num">15.4</span> Comparativa Interanual</a></li>
                 <li><a href="#capitulo-15-5"><span class="chapter-num">15.5</span> Libro Diario</a></li>
                 <li><a href="#capitulo-15-6"><span class="chapter-num">15.6</span> Libro Mayor</a></li>
@@ -4094,6 +4095,15 @@ borra ni se modifica</strong>: se conserva con su numeracion y se referencia des
     La factura original sigue en el historico con sus importes positivos.
 </div>
 
+<div class="info-box">
+    <strong>QR oficial de la AEAT (NO VERI*FACTU):</strong> todas las facturas (FACT-, A- y R-) llevan
+    impreso el <strong>código QR</strong> con la URL de cotejo
+    <code>https://www2.agenciatributaria.gob.es/wlpl/TIKE-CONT/ValidarQR</code> y los cuatro parámetros
+    oficiales (NIF del emisor, número de serie, fecha de expedición e importe). Junto al QR figura la
+    leyenda de que el sistema emite facturas <strong>NO VERIFICABLES</strong> y el hash SHA-256 de la
+    cadena. El QR se genera al vuelo en el PDF, así que no depende del almacenamiento.
+</div>
+
 <h2 id="capitulo-14-4">14.4 VeriFactu - Cadena Criptografica</h2>
 
 <p>El sistema cumple con la <strong>Ley Antifraude (Ley 11/2021)</strong> mediante un sistema de cadena criptografica basado en SHA-256. Cada factura genera un hash unico que incluye los datos de la factura anterior, creando una cadena inmutable.</p>
@@ -4391,6 +4401,33 @@ la diferencia y las cuentas que no estan cuadradas.</code></pre>
     <li>El informe muestra IVA repercutido, soportado y cuota a liquidar</li>
     <li>Descargue el CSV Pre-303 para subir al portal de Hacienda</li>
 </ol>
+
+<h3 id="capitulo-15-3-4">15.3.4 Modelos 111 y 190 (retenciones de nómina)</h3>
+
+<p>En <strong>Contabilidad &gt; Informes</strong> hay dos informes nuevos que resumen las retenciones de IRPF
+practicadas en las nóminas (cuenta 4751), con el detalle por perceptor:</p>
+
+<table>
+    <tr><th>Informe</th><th>Periodo</th><th>Contenido</th></tr>
+    <tr>
+        <td><strong>Modelo 111</strong></td>
+        <td>Trimestral</td>
+        <td>NIF y nombre de cada perceptor, número de nóminas, base (salario bruto) y retención del
+            trimestre, con los totales. Avisa de los empleados sin NIF.</td>
+    </tr>
+    <tr>
+        <td><strong>Modelo 190</strong></td>
+        <td>Anual</td>
+        <td>Resumen anual por perceptor (clave A), base y retención anuales y desglose por trimestres.</td>
+    </tr>
+</table>
+
+<div class="warning-box">
+    <strong>Antes de presentar:</strong> complete el <strong>NIF</strong> de cada empleado en
+    <strong>👥 Usuarios → Editar</strong>. Las bases son el salario bruto de la nómina; si hay dietas,
+    especies o regularizaciones, la gestoría debe ajustarlas. El modelo oficial se presenta en la sede
+    de la AEAT.
+</div>
 
 <h2 id="capitulo-15-4">15.4 Comparativa Interanual</h2>
 

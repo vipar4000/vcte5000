@@ -201,3 +201,34 @@ class SeguridadProduccionTests(TestCase):
         from config.sentry import init_sentry
 
         self.assertFalse(init_sentry())
+
+
+class PaginasLegalesTests(TestCase):
+    """Aviso legal, privacidad y cookies publicados con los datos mercantiles."""
+
+    def test_las_tres_paginas_responden_con_los_datos_de_la_empresa(self):
+        from django.conf import settings
+
+        for ruta in ('/legal/aviso-legal/', '/legal/privacidad/', '/legal/cookies/'):
+            respuesta = self.client.get(ruta)
+            self.assertEqual(respuesta.status_code, 200, ruta)
+            self.assertContains(respuesta, settings.EMPRESA['nif'])
+
+    def test_el_aviso_legal_identifica_al_titular(self):
+        respuesta = self.client.get('/legal/aviso-legal/')
+        self.assertContains(respuesta, 'LSSI')
+        self.assertContains(respuesta, 'R CAR ROGIL')
+
+    def test_el_banner_de_cookies_existe(self):
+        import os
+
+        from django.conf import settings
+
+        ruta = os.path.join(
+            settings.BASE_DIR, 'static', 'js', 'cookies.js',
+        )
+        self.assertTrue(os.path.exists(ruta))
+        contenido = open(ruta, encoding='utf-8').read()
+        self.assertIn('/legal/cookies/', contenido)
+        self.assertIn('Aceptar', contenido)
+        self.assertIn('Rechazar', contenido)

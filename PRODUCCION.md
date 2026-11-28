@@ -35,6 +35,20 @@ los avisos como fallo.
 - El login de un **ADMIN** va siempre al dashboard (antes un superusuario caía
   en el kiosco porque `is_operario` incluye a los superusuarios).
 
+### 0.1 Cumplimiento fiscal y legal (Fase 2, ya en el código)
+
+- **VeriFactu (NO VERI*FACTU)**: todas las facturas (`FACT-`, `A-` y `R-`) incluyen el **QR oficial** con la
+  URL de cotejo de la AEAT y los parámetros `nif`, `numserie`, `fecha` e `importe`, la leyenda de que el
+  sistema emite facturas NO VERIFICABLES y el hash SHA-256 de la cadena. El QR se genera al vuelo en el
+  PDF; no depende del almacenamiento. Antes de producción, **confirmar con la gestoría** que esta
+  modalidad cubre sus obligaciones y que los datos del emisor (NIF en `EMPRESA_NIF`) son correctos.
+- **Web legal**: aviso legal, política de privacidad y política de cookies en `/legal/aviso-legal/`,
+  `/legal/privacidad/` y `/legal/cookies/`, más banner de consentimiento en la web pública. Los datos
+  mercantiles salen de las variables `EMPRESA_*` (nombre, NIF, domicilio, registro, contacto). Los
+  textos son plantilla estándar para concesionario: **validarlos con la asesoría**.
+- **Modelos 111 y 190**: en Contabilidad → Informes, a partir de las nóminas y de la cuenta 4751. Cada
+  empleado necesita **NIF** (Usuarios → Editar) para que el modelo sea presentable.
+
 ## 1. Almacenamiento de archivos (bloqueante) [manual]
 
 > **Paso a paso detallado (con capturas del panel): [`GUIA_R2.md`](GUIA_R2.md).**

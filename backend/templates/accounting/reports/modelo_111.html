@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Modelo 111 - {{ anio }} T{{ trimestre }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+
+    <div class="flex justify-between items-start mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">Modelo 111 · Retenciones del trabajo</h1>
+            <p class="text-gray-600">Resumen trimestral · {{ anio }} · T{{ trimestre }}
+                ({{ desde|date:"d/m/Y" }} - {{ hasta|date:"d/m/Y" }})</p>
+        </div>
+        <div class="flex gap-2">
+            <button type="button" data-imprimir
+                    class="px-4 py-2 border rounded-lg hover:bg-gray-50 transition">🖨️ Imprimir</button>
+            <a href="{% url 'accounting:informes' %}"
+               class="px-4 py-2 border rounded-lg hover:bg-gray-50 transition">← Informes</a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6 mb-6 text-sm">
+        <div class="grid grid-cols-2 gap-2">
+            <p><strong>Declarante:</strong> {{ empresa.nombre|default:"R CAR ROGIL, S.L." }}</p>
+            <p><strong>NIF:</strong> {{ empresa.nif|default:"—" }}</p>
+            <p><strong>Domicilio:</strong> {{ empresa.domicilio }}, {{ empresa.cp }} {{ empresa.ciudad }} ({{ empresa.provincia }})</p>
+            <p><strong>Periodo:</strong> {{ trimestre }}T {{ anio }}</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Perceptores y retenciones</h2>
+        {% if filas %}
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-3 py-2 text-left">NIF</th>
+                    <th class="px-3 py-2 text-left">Perceptor</th>
+                    <th class="px-3 py-2 text-right">Nóminas</th>
+                    <th class="px-3 py-2 text-right">Base</th>
+                    <th class="px-3 py-2 text-right">Retención IRPF</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for fila in filas %}
+                <tr>
+                    <td class="px-3 py-2 font-mono">{{ fila.nif|default:"—" }}</td>
+                    <td class="px-3 py-2">{{ fila.nombre }}</td>
+                    <td class="px-3 py-2 text-right">{{ fila.nominas }}</td>
+                    <td class="px-3 py-2 text-right font-mono">{{ fila.base|floatformat:2 }} €</td>
+                    <td class="px-3 py-2 text-right font-mono">{{ fila.retencion|floatformat:2 }} €</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot class="bg-gray-50 font-semibold">
+                <tr>
+                    <td class="px-3 py-2" colspan="2">Totales ({{ num_perceptores }} perceptores)</td>
+                    <td class="px-3 py-2"></td>
+                    <td class="px-3 py-2 text-right font-mono">{{ total_base|floatformat:2 }} €</td>
+                    <td class="px-3 py-2 text-right font-mono">{{ total_retencion|floatformat:2 }} €</td>
+                </tr>
+            </tfoot>
+        </table>
+        {% else %}
+        <p class="text-sm text-gray-500">No hay nóminas registradas en este trimestre.</p>
+        {% endif %}
+    </div>
+
+    {% if sin_nif %}
+    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6 text-sm text-yellow-800">
+        <strong>Faltan NIF:</strong> complete el NIF de
+        {% for fila in sin_nif %}{{ fila.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        en <em>👥 Usuarios → Editar</em>. Sin NIF no se puede presentar el modelo.
+    </div>
+    {% endif %}
+
+    <div class="bg-blue-50 border-l-4 border-blue-400 p-4 text-sm text-blue-800">
+        <strong>Para la gestoría:</strong> las bases son el salario bruto de las nóminas del trimestre y las
+        retenciones, el IRPF practicado (cuenta 4751). Revise los casos con dietas, especies o regularizaciones
+        antes de presentar. El modelo oficial se presenta en la sede de la AEAT.
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/imprimir.js' %}?v=1"></script>
+{% endblock %}

@@ -24,6 +24,10 @@ class User(AbstractUser):
     email = models.EmailField(unique=True, verbose_name='correo electrónico')
     rol = models.CharField(max_length=20, choices=ROLES, default='OPERARIO', verbose_name='rol')
     movil = models.CharField(max_length=15, blank=True, verbose_name='móvil')
+    nif = models.CharField(
+        max_length=9, blank=True, verbose_name='NIF/NIE',
+        help_text='Necesario para los modelos 111 y 190 de retenciones.',
+    )
     puesto_trabajo = models.CharField(
         max_length=100, blank=True,
         verbose_name='puesto de trabajo',

@@ -92,6 +92,11 @@
         </div>
         
         <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500 text-sm">
+          <p class="mb-3">
+            <a href="/legal/aviso-legal/" class="hover:text-white mx-2">Aviso legal</a>
+            <a href="/legal/privacidad/" class="hover:text-white mx-2">Política de privacidad</a>
+            <a href="/legal/cookies/" class="hover:text-white mx-2">Política de cookies</a>
+          </p>
           <p>&copy; {{ currentYear }} R Car Rogil. Todos los derechos reservados.</p>
         </div>
       </div>

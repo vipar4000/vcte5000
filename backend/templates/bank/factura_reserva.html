@@ -105,5 +105,16 @@
     Emitido el {{ factura.fecha_emision|date:"d/m/Y H:i" }} por {{ factura.created_by.nombre_completo }}
 </p>
 
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;gap:12px;">
+        <div style="font-size:8px;color:#6b7280;max-width:72%;line-height:1.35;">
+            <strong>{{ qr_leyenda }}.</strong><br>
+            {{ qr_leyenda_no_verifactu }}<br>
+            <span style="font-size:7px;word-break:break-all;">{{ qr_url }}</span>
+        </div>
+        <div>
+            {% if qr_imagen %}<img src="{{ qr_imagen }}" alt="QR VeriFactu" style="width:70px;height:70px;">{% endif %}
+        </div>
+    </div>
+
 </body>
 </html>

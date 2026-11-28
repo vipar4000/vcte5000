@@ -3,6 +3,7 @@ Vistas de informes financieros - Pymes.
 P&L, Balance, IVA, Modelo 303/390, Comparativa.
 """
 from django.shortcuts import render
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from datetime import date
 
@@ -153,6 +154,42 @@ def comparativa_view(request):
         'anios_disponibles': range(date.today().year, date.today().year - 5, -1),
     }
     return render(request, 'accounting/reports/comparativa.html', context)
+
+
+@login_required
+@login_required
+def modelo_111_view(request):
+    """Resumen trimestral de retenciones del trabajo (Modelo 111)."""
+    anio = parse_int_query(request, 'anio', date.today().year)
+    trimestre = int(request.GET.get('trimestre', (date.today().month - 1) // 3 + 1))
+    if trimestre not in (1, 2, 3, 4):
+        trimestre = 1
+
+    from .retenciones import calcular_modelo_111
+
+    datos = calcular_modelo_111(anio, trimestre)
+
+    return render(request, 'accounting/reports/modelo_111.html', {
+        **datos,
+        'anios_disponibles': range(date.today().year, date.today().year - 5, -1),
+        'empresa': getattr(settings, 'EMPRESA', {}),
+    })
+
+
+@login_required
+def modelo_190_view(request):
+    """Resumen anual de retenciones del trabajo (Modelo 190)."""
+    anio = parse_int_query(request, 'anio', date.today().year)
+
+    from .retenciones import calcular_modelo_190
+
+    datos = calcular_modelo_190(anio)
+
+    return render(request, 'accounting/reports/modelo_190.html', {
+        **datos,
+        'anios_disponibles': range(date.today().year, date.today().year - 5, -1),
+        'empresa': getattr(settings, 'EMPRESA', {}),
+    })
 
 
 @login_required

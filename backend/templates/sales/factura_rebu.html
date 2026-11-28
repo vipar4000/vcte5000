@@ -183,6 +183,16 @@
             align-items: flex-end;
             margin-top: 15px;
         }
+        .qr-leyenda {
+            margin-top: 6px;
+            font-size: 6.5pt;
+            color: #666;
+            line-height: 1.35;
+        }
+        .qr-leyenda .url {
+            font-size: 6pt;
+            word-break: break-all;
+        }
         .qr-box {
             width: 60px;
             height: 60px;
@@ -310,8 +320,14 @@
             {{ factura.hash_verifactu }}
         </div>
         <div class="qr-box">
-            QR<br>VeriFactu
+            {% if qr_imagen %}<img src="{{ qr_imagen }}" alt="QR VeriFactu" style="width:58px;height:58px;">{% endif %}
         </div>
+    </div>
+
+    <div class="qr-leyenda">
+        <strong>{{ qr_leyenda }}.</strong><br>
+        {{ qr_leyenda_no_verifactu }}<br>
+        <span class="url">{{ qr_url }}</span>
     </div>
     
     <div class="footer">

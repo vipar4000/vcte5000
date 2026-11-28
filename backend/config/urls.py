@@ -1,4 +1,5 @@
 from django.contrib import admin
+from apps.core import legal_views
 from django.http import Http404
 from django.urls import path, include, re_path
 from django.conf import settings
@@ -44,4 +45,11 @@ if settings.DEBUG:
 urlpatterns += [re_path(r'^media/(?P<path>.*)$', _servir_media)]
 
 # Web pública (SPA Vue) - catch-all SIEMPRE al final
+# Páginas legales de la web pública (antes del catch-all de la SPA)
+urlpatterns += [
+    path('legal/aviso-legal/', legal_views.aviso_legal, name='aviso_legal'),
+    path('legal/privacidad/', legal_views.privacidad, name='privacidad'),
+    path('legal/cookies/', legal_views.cookies, name='cookies'),
+]
+
 urlpatterns += [re_path(r'^(?!(?:admin|erp|api|media|static)/).*$', spa_index)]

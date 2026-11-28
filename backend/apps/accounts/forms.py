@@ -43,7 +43,7 @@ class UsuarioForm(forms.ModelForm):
     class Meta:
         model = User
         fields = [
-            'username', 'first_name', 'last_name', 'email', 'movil',
+            'username', 'first_name', 'last_name', 'email', 'movil', 'nif',
             'puesto_trabajo',
             'rol', 'pin_kiosco', 'is_active', 'puede_eliminar',
             'salario_base_mensual', 'porcentaje_ss_patronal',

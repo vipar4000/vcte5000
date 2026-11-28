@@ -823,3 +823,112 @@ class BaseIVAVehiculoSubastaTests(TestCase):
         self.assertEqual(
             libro['iva_soportado']['base_imponible'], Decimal('650.00'),
         )
+
+
+class ModelosRetencionesTests(TestCase):
+    """Modelo 111 (trimestral) y 190 (anual) a partir de las nóminas."""
+
+    def setUp(self):
+        from datetime import date
+        from decimal import Decimal
+
+        from apps.accounting.models import PlanContableDefault
+
+        PlanContableDefault.crear_plan_base()
+        self.admin = User.objects.create_superuser(
+            username='admin', email='admin@eurocar.local',
+            password='admin123!', rol='ADMIN',
+        )
+        self.emp1 = User.objects.create_user(
+            username='mecanico1', email='m1@eurocar.local',
+            password='mecanico123!', rol='OPERARIO', nif='11111111H',
+            first_name='Carlos', last_name='García',
+        )
+        self.emp2 = User.objects.create_user(
+            username='mecanico2', email='m2@eurocar.local',
+            password='mecanico123!', rol='OPERARIO', nif='22222222J',
+            first_name='Ana', last_name='López',
+        )
+        from apps.payroll.models import NominaEstructura
+
+        # T4: dos nóminas de cada uno
+        for empleado, bruto, irpf in (
+            (self.emp1, Decimal('1500.00'), Decimal('90.00')),
+            (self.emp1, Decimal('1500.00'), Decimal('90.00')),
+            (self.emp2, Decimal('1200.00'), Decimal('60.00')),
+            (self.emp2, Decimal('1200.00'), Decimal('60.00')),
+        ):
+            NominaEstructura.objects.create(
+                empleado=empleado, fecha_nomina=date(2026, 11, 30),
+                salario_bruto=bruto, ss_obrera=Decimal('0'),
+                ss_patronal=Decimal('0'), retencion_irpf=irpf,
+                created_by=self.admin,
+            )
+        # T3: una nómina que NO debe entrar en el 111 del T4
+        NominaEstructura.objects.create(
+            empleado=self.emp1, fecha_nomina=date(2026, 8, 31),
+            salario_bruto=Decimal('1500.00'), ss_obrera=Decimal('0'),
+            ss_patronal=Decimal('0'), retencion_irpf=Decimal('90.00'),
+            created_by=self.admin,
+        )
+        self.client.force_login(self.admin)
+
+    def test_el_111_del_trimestre_suma_solo_sus_nominas(self):
+        from decimal import Decimal
+
+        from apps.accounting.retenciones import calcular_modelo_111
+
+        datos = calcular_modelo_111(2026, 4)
+
+        self.assertEqual(datos['num_perceptores'], 2)
+        self.assertEqual(datos['total_base'], Decimal('5400.00'))
+        self.assertEqual(datos['total_retencion'], Decimal('300.00'))
+        filas = {f['nif']: f for f in datos['filas']}
+        self.assertEqual(filas['11111111H']['retencion'], Decimal('180.00'))
+        self.assertEqual(filas['22222222J']['retencion'], Decimal('120.00'))
+
+    def test_el_120_del_trimestre_3_no_incluye_el_t4(self):
+        from decimal import Decimal
+
+        from apps.accounting.retenciones import calcular_modelo_111
+
+        datos = calcular_modelo_111(2026, 3)
+        self.assertEqual(datos['total_retencion'], Decimal('90.00'))
+
+    def test_el_190_suma_el_ano_y_desglosa_trimestres(self):
+        from decimal import Decimal
+
+        from apps.accounting.retenciones import calcular_modelo_190
+
+        datos = calcular_modelo_190(2026)
+
+        self.assertEqual(datos['num_perceptores'], 2)
+        self.assertEqual(datos['total_base'], Decimal('6900.00'))
+        self.assertEqual(datos['total_retencion'], Decimal('390.00'))
+        filas = {f['nif']: f for f in datos['filas']}
+        self.assertEqual(filas['11111111H']['base'], Decimal('4500.00'))
+        self.assertEqual(filas['11111111H']['trimestres'][2]['base'], Decimal('1500.00'))
+        self.assertEqual(
+            filas['11111111H']['trimestres'][3]['retencion'],
+            Decimal('180.00'),
+        )
+
+    def test_avisa_de_los_empleados_sin_nif(self):
+        from apps.accounting.retenciones import calcular_modelo_111
+
+        self.emp2.nif = ''
+        self.emp2.save(update_fields=['nif'])
+
+        datos = calcular_modelo_111(2026, 4)
+
+        self.assertEqual(len(datos['sin_nif']), 1)
+        self.assertIn('Ana', datos['sin_nif'][0]['nombre'])
+
+    def test_las_vistas_111_y_190_responden(self):
+        respuesta = self.client.get(reverse('accounting:modelo_111'), {'anio': 2026, 'trimestre': 4})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, 'Modelo 111')
+
+        respuesta = self.client.get(reverse('accounting:modelo_190'), {'anio': 2026})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, 'Modelo 190')

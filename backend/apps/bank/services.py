@@ -271,11 +271,14 @@ def generar_pdf_factura_reserva(factura):
 
     from apps.sales.services import EMPRESA, _guardar_en_storage, _render_pdf
 
+    from apps.sales.verifactu import contexto_qr_reserva
+
     contexto = {
         'factura': factura,
         'reserva': factura.reserva,
         'vehiculo': factura.reserva.vehiculo,
         'empresa': EMPRESA,
+        **contexto_qr_reserva(factura),
     }
     html = render_to_string('bank/factura_reserva.html', contexto)
     pdf_bytes = _render_pdf(html)

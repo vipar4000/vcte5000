@@ -7,6 +7,24 @@
     <h1 class="text-2xl font-bold text-gray-800 mb-6">Informes Financieros</h1>
     
     <div class="grid grid-cols-3 gap-4">
+        <!-- Modelo 111 -->
+        <a href="{% url 'accounting:modelo_111' %}?anio={{ anio }}"
+           class="block bg-white rounded-lg shadow p-5 hover:shadow-lg transition">
+            <div class="text-2xl mb-2">🧾</div>
+            <h2 class="text-base font-bold text-gray-800">Modelo 111</h2>
+            <p class="text-xs text-gray-600 mt-1">Retenciones IRPF del trabajo por trimestre (nóminas).</p>
+            <p class="text-xs text-blue-600 mt-2">Ver informe →</p>
+        </a>
+
+        <!-- Modelo 190 -->
+        <a href="{% url 'accounting:modelo_190' %}?anio={{ anio }}"
+           class="block bg-white rounded-lg shadow p-5 hover:shadow-lg transition">
+            <div class="text-2xl mb-2">📅</div>
+            <h2 class="text-base font-bold text-gray-800">Modelo 190</h2>
+            <p class="text-xs text-gray-600 mt-1">Resumen anual de retenciones del trabajo, por perceptor.</p>
+            <p class="text-xs text-blue-600 mt-2">Ver informe →</p>
+        </a>
+
         <!-- PyG -->
         <a href="{% url 'accounting:pyg' %}?anio={{ anio }}" 
            class="block bg-white rounded-lg shadow p-5 hover:shadow-lg transition">

@@ -243,6 +243,19 @@
         La rectificación afecta al margen de ganancia sobre el que se aplicó el IVA en la factura original.
     </div>
     
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;gap:12px;">
+        <div style="font-size:7pt;color:#666;max-width:72%;line-height:1.35;">
+            <strong>VeriFactu - Hash SHA-256:</strong><br>
+            {{ factura.hash_verifactu }}<br><br>
+            <strong>{{ qr_leyenda }}.</strong><br>
+            {{ qr_leyenda_no_verifactu }}<br>
+            <span style="font-size:6pt;word-break:break-all;">{{ qr_url }}</span>
+        </div>
+        <div>
+            {% if qr_imagen %}<img src="{{ qr_imagen }}" alt="QR VeriFactu" style="width:70px;height:70px;">{% endif %}
+        </div>
+    </div>
+
     <div class="footer">
         R Car Rogil — CIF B26729731 — Calle Brasil 9, 28806 Alcalá de Henares, Madrid<br>
         {{ factura.codigo_factura }} | Generada electrónicamente

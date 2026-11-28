@@ -227,11 +227,14 @@ def generar_pdf_factura(factura):
     venta = factura.venta
     vehiculo = venta.vehiculo
     
+    from .verifactu import contexto_qr_factura
+
     context = {
         'factura': factura,
         'venta': venta,
         'vehiculo': vehiculo,
         'empresa': EMPRESA,
+        **contexto_qr_factura(factura),
     }
     
     html_string = render_to_string('sales/factura_rebu.html', context)
@@ -324,11 +327,14 @@ def generar_pdf_factura_rectificativa(factura):
     venta = original.venta
     vehiculo = venta.vehiculo if venta else None
     
+    from .verifactu import contexto_qr_factura
+
     context = {
         'factura': factura,
         'venta': venta,
         'vehiculo': vehiculo,
         'empresa': EMPRESA,
+        **contexto_qr_factura(factura),
     }
     
     html_string = render_to_string('sales/factura_rectificativa.html', context)
