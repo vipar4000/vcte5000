@@ -429,3 +429,68 @@ inmediato: **desplegar solo staging gratuito** para que Madrid ejecute la prueba
 La prueba de Madrid puede correr en staging gratuito. **Los datos del negocio
 —ventas, facturas, asientos— no deben vivir en una base gratuita**, porque a los
 ~30 días desaparece.
+
+
+## 10. Encender producción (entorno nuevo, staging intacto)
+
+**Arquitectura:** dos entornos independientes, sin compartir nada:
+
+| | Staging | Producción |
+|---|---|---|
+| Rama | `staging` | `produccion` |
+| Servicio Render | `eurocar-staging` (no se toca) | `rcarrogil-prod` (nuevo) |
+| Base de datos | la actual (no se toca) | `rcarrogil-prod-db` (nueva, vacía) |
+| Bucket R2 | `rogil-media` (no se toca) | `rogil-media-prod` (nuevo) |
+| Dominio | staging.rogil.co | rogil.co + www.rogil.co |
+
+> Promoción de código: `git checkout produccion && git merge staging` (nunca al revés).
+> El commit certificado en staging se convierte en el primer commit de `produccion`.
+
+### 10.1 Lo que hay que activar en Render (con método de pago)
+
+1. **Añadir método de pago** en Render (sin él no se pueden crear servicios de pago).
+2. **Blueprint**: New → Blueprint → repositorio `vipar4000/vcte5000` → rama
+   `produccion`. El `render.yaml` crea:
+   - `rcarrogil-prod` (web, plan starter, Fráncfort, health check `/api/ping/`),
+   - `rcarrogil-prod-db` (PostgreSQL 16, plan basic-256mb, Fráncfort).
+3. **Secretos que hay que rellenar en el dashboard** (marcados `sync: false`):
+   - `SECRET_KEY`: 50+ caracteres aleatorios (generar con `python -c "import secrets; print(secrets.token_urlsafe(60))"`).
+   - `AWS_STORAGE_BUCKET_NAME` = `rogil-media-prod`
+   - `AWS_S3_ENDPOINT_URL` = `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`
+   - `AWS_S3_ACCESS_KEY_ID` / `AWS_S3_SECRET_ACCESS_KEY` (token de R2)
+   - `AWS_S3_CUSTOM_DOMAIN` = `media.rogil.co` (o el dominio público del bucket)
+   - `SENTRY_DSN` (opcional)
+4. `DATABASE_URL` la inyecta el blueprint desde `rcarrogil-prod-db`.
+
+### 10.2 Cloudflare: bucket R2 y DNS
+
+1. **R2 → Create bucket** `rogil-media-prod`, jurisdicción **EU (EEUR)**.
+2. **Manage R2 API Tokens** → Object Read & Write, limitado a ese bucket.
+3. **Settings → Public access → Custom domain**: `media.rogil.co`.
+4. **DNS de la web** (zona rogil.co, proxy naranja activado, SSL **Full (strict)**):
+   - `rogil.co` → CNAME al host que da Render (`rcarrogil-prod.onrender.com`).
+   - `www` → CNAME al mismo host.
+   - `media` → CNAME al dominio público de R2.
+5. En Render → Settings → **Custom Domains**: añadir `rogil.co` y `www.rogil.co`.
+
+### 10.3 Primer arranque
+
+```bash
+# En el Shell del servicio rcarrogil-prod
+python manage.py verificar_produccion --estricto
+python manage.py crear_usuario_maestro --username direccion \
+    --email direccion@rcarrogil.com --nombre "Dirección"
+```
+
+Después, en la aplicación: crear la cuenta de tesorería, comprobar una factura
+con QR y subir un vehículo con foto (valida R2).
+
+### 10.4 Copias de seguridad
+
+El workflow `backup.yml` usa el secreto `DATABASE_URL` del repositorio. Para
+producción: **Settings → Secrets → Actions → DATABASE_URL** con la cadena de la
+base de producción (la interna de Render). Lanzar el workflow a mano una vez y
+**probar la restauración** en una base desechable.
+
+> No apuntar nunca el secreto del workflow a staging ni reutilizar la base de
+> staging para producción.

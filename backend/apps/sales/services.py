@@ -164,15 +164,18 @@ def generar_mandato_gestoria(venta):
 # FACTURAS REBU
 # =============================================================================
 
+# Datos del emisor para los PDFs. Salen de settings.EMPRESA (variables
+# EMPRESA_*), de modo que el correo del encabezado es EMPRESA_EMAIL
+# (info@rcarrogil.com) y no el DEFAULT_FROM_EMAIL de Django.
 EMPRESA = {
-    'nombre': 'R Car Rogil',
-    'cif': 'B26729731',
-    'direccion': 'Calle Brasil 9',
-    'poblacion': 'Alcalá de Henares',
-    'provincia': 'Madrid',
-    'cp': '28806',
-    'telefono': '+34 722 81 7617',
-    'email': settings.DEFAULT_FROM_EMAIL,
+    'nombre': settings.EMPRESA.get('nombre', 'R CAR ROGIL, S.L.'),
+    'cif': settings.EMPRESA.get('nif', ''),
+    'direccion': settings.EMPRESA.get('domicilio', ''),
+    'poblacion': settings.EMPRESA.get('ciudad', ''),
+    'provincia': settings.EMPRESA.get('provincia', ''),
+    'cp': settings.EMPRESA.get('cp', ''),
+    'telefono': settings.EMPRESA.get('telefono', ''),
+    'email': settings.EMPRESA.get('email', ''),
 }
 
 

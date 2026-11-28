@@ -54,41 +54,72 @@ services:
         value: staging
 
   # ------------------------------------------------------------- PRODUCCION
-  # DESACTIVADA: requiere método de pago en Render. Para activarla, quite el
-  # comentario de este bloque (líneas siguientes) y aplique el blueprint.
-  #
-  # - type: web
-  #   name: eurocar
-  #   runtime: python
-  #   plan: starter
-  #   region: frankfurt
-  #   rootDir: backend
-  #   branch: master
-  #   buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate
-  #   startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 120
-  #   healthCheckPath: /api/ping/
-  #   envVars:
-  #     - key: DJANGO_SETTINGS_MODULE
-  #       value: config.settings.production
-  #     - key: DEBUG
-  #       value: "False"
-  #     - key: ALLOWED_HOSTS
-  #       value: rogil.co,www.rogil.co,.onrender.com
-  #     - key: CSRF_TRUSTED_ORIGINS
-  #       value: https://rogil.co,https://www.rogil.co
-  #     # Dominio temporal: no meter en la lista de preload de los navegadores.
-  #     - key: HSTS_PRELOAD
-  #       value: "false"
-  #     - key: PYTHON_VERSION
-  #       value: 3.11.9
-  #     - key: SECRET_KEY
-  #       sync: false
-  #     - key: DATABASE_URL
-  #       sync: false
-  #     - key: SENTRY_DSN
-  #       sync: false
-  #     - key: SENTRY_ENVIRONMENT
-  #       value: production
-  #     # AWS_* (R2 para fotos y facturas) se añaden en el dashboard cuando
-  #     # exista el bucket; sin ellas, la media se guarda en disco y se pierde
-  #     # en cada despliegue.
+  # Servicio y base de datos NUEVOS e independientes de staging. Solo se
+  # crean al aplicar el blueprint (requiere método de pago en Render).
+  - type: web
+    name: rcarrogil-prod
+    runtime: python
+    plan: starter
+    region: frankfurt
+    rootDir: backend
+    # Rama de producción: creada desde el commit certificado en staging.
+    # Promoción de cambios: merge staging -> produccion (nunca al revés).
+    branch: produccion
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 120
+    healthCheckPath: /api/ping/
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: rogil.co,www.rogil.co,.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://rogil.co,https://www.rogil.co
+      # Dominio nuevo: NO meterlo todavía en la lista de preload de HSTS.
+      - key: HSTS_PRELOAD
+        value: "false"
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: EMPRESA_EMAIL
+        value: info@rcarrogil.com
+      - key: EMPRESA_NIF
+        value: B26729731
+      - key: EMPRESA_TELEFONO
+        value: +34 722 81 7617
+      - key: EMPRESA_WEB
+        value: https://rogil.co
+      - key: SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rcarrogil-prod-db
+          property: connectionString
+      # R2: bucket rogil-media-prod (se rellenan en el dashboard).
+      - key: AWS_STORAGE_BUCKET_NAME
+        sync: false
+      - key: AWS_S3_ENDPOINT_URL
+        sync: false
+      - key: AWS_S3_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_S3_REGION_NAME
+        value: auto
+      - key: AWS_S3_CUSTOM_DOMAIN
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: SENTRY_ENVIRONMENT
+        value: production
+
+databases:
+  - name: rcarrogil-prod-db
+    plan: basic-256mb
+    region: frankfurt
+    postgresMajorVersion: "16"
+
+  # ------------------------------------------------------------- STAGING (sin cambios)
+  # El servicio y la base de staging existentes NO se tocan: siguen como
+  # entorno de pruebas con su bucket rogil-media.

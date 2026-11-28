@@ -1181,3 +1181,45 @@ class DescargaPDFFacturasTests(TestCase):
         self.assertIsNone(self.rectificativa.venta)
         pdf = self._comprobar_pdf(self.rectificativa)
         self.assertGreater(len(pdf), 1000)
+
+
+class DatosEmpresaEnFacturaTests(TestCase):
+    """El PDF usa EMPRESA_EMAIL y solo la leyenda NO VERI*FACTU."""
+
+    def test_el_correo_del_pdf_es_el_de_empresa(self):
+        from django.conf import settings
+
+        from apps.sales.services import EMPRESA
+        from apps.sales.verifactu import LEYENDA_NO_VERIFACTU, contexto_qr_factura
+
+        self.assertEqual(EMPRESA['email'], settings.EMPRESA['email'])
+        self.assertEqual(EMPRESA['email'], 'info@rcarrogil.com')
+        self.assertEqual(EMPRESA['cif'], settings.EMPRESA['nif'])
+        self.assertIn('verificables', LEYENDA_NO_VERIFACTU.lower())
+
+    def test_la_factura_muestra_solo_la_leyenda_no_verifactu(self):
+        from datetime import date
+        from decimal import Decimal
+
+        from django.template.loader import render_to_string
+
+        from apps.sales.models import FacturaVenta
+        from apps.sales.services import EMPRESA
+        from apps.sales.verifactu import contexto_qr_factura
+
+        factura = FacturaVenta(
+            codigo_factura='FACT-2026-0009', tipo_factura='ORDINARIA',
+            fecha_operacion=date(2026, 11, 28),
+            cliente_nombre='Carlos', cliente_nif='12345678A',
+            precio_venta_total=Decimal('11500.00'),
+            base_imponible_rebu=Decimal('2768.60'),
+            iva_repercutido=Decimal('581.41'),
+        )
+        html = render_to_string('sales/factura_rebu.html', {
+            'factura': factura, 'venta': None, 'vehiculo': None,
+            'empresa': EMPRESA, **contexto_qr_factura(factura),
+        })
+
+        self.assertNotIn('Factura verificable en la sede', html)
+        self.assertIn('NO VERIFICABLES', html)
+        self.assertIn('info@rcarrogil.com', html)

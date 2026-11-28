@@ -26,9 +26,6 @@ LEYENDA_NO_VERIFACTU = (
     'que emite facturas NO VERIFICABLES (es decir, no incluidas en el sistema '
     'VeriFactu).'
 )
-LEYENDA_QR = 'Factura verificable en la sede electrónica de la AEAT'
-
-
 def _nif_empresa():
     return (settings.EMPRESA or {}).get('nif', '')
 
@@ -91,7 +88,6 @@ def contexto_qr_factura(factura):
     return {
         'qr_url': url,
         'qr_imagen': qr_data_uri(url),
-        'qr_leyenda': LEYENDA_QR,
         'qr_leyenda_no_verifactu': LEYENDA_NO_VERIFACTU,
         'qr_hash': factura.hash_verifactu,
     }
@@ -108,6 +104,5 @@ def contexto_qr_reserva(factura):
     return {
         'qr_url': url,
         'qr_imagen': qr_data_uri(url),
-        'qr_leyenda': LEYENDA_QR,
         'qr_leyenda_no_verifactu': LEYENDA_NO_VERIFACTU,
     }
