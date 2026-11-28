@@ -1,0 +1,70 @@
+{% extends "legal/base_legal.html" %}
+{% block title %}Aviso legal{% endblock %}
+
+{% block contenido %}
+<h1>Aviso legal</h1>
+<p class="aviso">
+    Este texto es una plantilla estándar para un concesionario en España. Revise con su asesoría los datos
+    del registro mercantil y el seguro de responsabilidad civil antes de publicarlo.
+</p>
+
+<h2>1. Datos del titular</h2>
+<p>
+    En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la
+    Información y de Comercio Electrónico (LSSI-CE), se informa:
+</p>
+<ul>
+    <li><strong>Denominación social:</strong> {{ empresa.nombre }}</li>
+    <li><strong>Nombre comercial:</strong> {{ empresa.nombre_comercial }}</li>
+    <li><strong>NIF:</strong> {{ empresa.nif }}</li>
+    <li><strong>Domicilio:</strong> {{ empresa.domicilio }}, {{ empresa.cp }} {{ empresa.ciudad }} ({{ empresa.provincia }}), {{ empresa.pais }}</li>
+    <li><strong>Teléfono:</strong> {{ empresa.telefono }}</li>
+    <li><strong>Correo electrónico:</strong> {{ empresa.email }}</li>
+    <li><strong>Sitio web:</strong> {{ empresa.web }}</li>
+    <li><strong>Actividad:</strong> {{ empresa.cnae }}</li>
+    <li><strong>Datos registrales:</strong> {{ empresa.registro }}</li>
+</ul>
+
+<h2>2. Objeto</h2>
+<p>
+    Este sitio web tiene por objeto informar sobre los vehículos de ocasión disponibles, la tasación de
+    vehículos y la solicitud de citas, así como facilitar el contacto con {{ empresa.nombre_comercial }}.
+</p>
+
+<h2>3. Condiciones de uso</h2>
+<p>
+    El acceso a la web es gratuito y atribuye la condición de usuario, que acepta estas condiciones. El
+    usuario se compromete a hacer un uso lícito de los contenidos y a no realizar actividades que puedan
+    dañar el funcionamiento del sitio o los derechos de terceros.
+</p>
+
+<h2>4. Propiedad intelectual e industrial</h2>
+<p>
+    Los contenidos de este sitio (textos, fotografías de vehículos, logotipos, diseño y código) son
+    titularidad de {{ empresa.nombre }} o se utilizan con autorización. Queda prohibida su reproducción,
+    distribución o transformación sin autorización expresa.
+</p>
+
+<h2>5. Información sobre los vehículos</h2>
+<p>
+    Los datos de los vehículos publicados (kilometraje, equipamiento, estado y precio) se ofrecen a título
+    informativo y pueden variar. El precio indicado incluye el IVA cuando corresponda y no incluye gastos
+    de transferencia, matriculación o financiación, salvo que se indique expresamente. La información
+    vinculante es la que figura en el contrato de compraventa.
+</p>
+
+<h2>6. Exclusión de responsabilidad</h2>
+<p>
+    {{ empresa.nombre_comercial }} no se responsabiliza de las interrupciones del servicio, de los errores
+    de terceros ni del uso que los usuarios hagan de los contenidos. Los enlaces a sitios externos se
+    facilitan a título informativo y no implican la aceptación de sus contenidos.
+</p>
+
+<h2>7. Legislación aplicable y resolución de conflictos</h2>
+<p>
+    Estas condiciones se rigen por la legislación española. Para la resolución de conflictos con
+    consumidores, el usuario puede acudir a la junta arbitral de consumo competente o a los juzgados y
+    tribunales de {{ empresa.ciudad }}. También puede consultar la plataforma europea de resolución de
+    litigios en línea.
+</p>
+{% endblock %}

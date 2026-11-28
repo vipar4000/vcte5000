@@ -1,0 +1,65 @@
+{% extends "legal/base_legal.html" %}
+{% block title %}Política de cookies{% endblock %}
+
+{% block contenido %}
+<h1>Política de cookies</h1>
+<p class="aviso">
+    Plantilla estándar conforme al artículo 22.2 de la LSSI-CE y la Guía de cookies de la AEPD. Si se
+    añaden herramientas de analítica o publicidad, actualice la tabla y vuelva a pedir el consentimiento.
+</p>
+
+<h2>1. Qué son las cookies</h2>
+<p>
+    Las cookies son pequeños archivos que el navegador guarda al visitar una web. Permiten recordar
+    preferencias, mantener la sesión o medir el uso del sitio.
+</p>
+
+<h2>2. Cookies que utiliza esta web</h2>
+<table>
+    <tr>
+        <th>Cookie / almacenamiento</th>
+        <th>Tipo</th>
+        <th>Finalidad</th>
+        <th>Duración</th>
+    </tr>
+    <tr>
+        <td><code>rcarrogil_cookies</code> (localStorage)</td>
+        <td>Técnica propia</td>
+        <td>Guardar su elección sobre el banner de cookies para no volver a mostrarlo</td>
+        <td>Hasta que borre los datos del navegador</td>
+    </tr>
+    <tr>
+        <td><code>csrftoken</code>, <code>sessionid</code></td>
+        <td>Técnica propia</td>
+        <td>Solo en el área privada del ERP: seguridad de los formularios y sesión del usuario</td>
+        <td>Sesión / 1 hora</td>
+    </tr>
+</table>
+
+<p>
+    <strong>Esta web no instala cookies analíticas ni publicitarias de terceros.</strong> Si en el futuro se
+    activan (por ejemplo, Google Analytics o Meta Pixel), solo se cargarán después de su consentimiento
+    expreso y esta tabla se actualizará.
+</p>
+
+<h2>3. Cómo aceptar, rechazar o cambiar su elección</h2>
+<p>
+    Al entrar por primera vez verá un banner con las opciones <em>Aceptar</em> y <em>Rechazar</em>. Puede
+    cambiar su elección en cualquier momento borrando los datos del sitio en su navegador; el banner
+    volverá a aparecer.
+</p>
+
+<h2>4. Cómo desactivar las cookies en su navegador</h2>
+<ul>
+    <li><strong>Chrome:</strong> Configuración → Privacidad y seguridad → Cookies y otros datos de sitios.</li>
+    <li><strong>Firefox:</strong> Ajustes → Privacidad y seguridad → Cookies y datos del sitio.</li>
+    <li><strong>Edge:</strong> Configuración → Cookies y permisos del sitio.</li>
+    <li><strong>Safari:</strong> Preferencias → Privacidad.</li>
+</ul>
+
+<h2>5. Más información</h2>
+<p>
+    Para cualquier duda sobre esta política puede escribir a <strong>{{ empresa.email }}</strong>. También
+    puede consultar la información de la Agencia Española de Protección de Datos en www.aepd.es.
+</p>
+{% endblock %}

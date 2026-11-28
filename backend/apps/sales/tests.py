@@ -1035,3 +1035,72 @@ class ListadoVentasYCobrosTests(TestCase):
 
         self.assertEqual(respuesta.context['total_banco'], Decimal('11500.00'))
         self.assertEqual(len(respuesta.context['cobros']), 1)
+
+
+class VerifactuQRTests(TestCase):
+    """QR oficial de la AEAT (modalidad NO VERI*FACTU) en las facturas."""
+
+    def test_la_url_de_cotejo_lleva_los_cuatro_parametros(self):
+        from datetime import date
+        from decimal import Decimal
+
+        from apps.sales.verifactu import URL_VALIDAR_QR, url_cotejo
+
+        url = url_cotejo(
+            'B26729731', 'FACT-2026-0001', date(2026, 11, 28),
+            Decimal('11500.00'),
+        )
+
+        self.assertTrue(url.startswith(URL_VALIDAR_QR + '?'))
+        self.assertIn('nif=B26729731', url)
+        self.assertIn('numserie=FACT-2026-0001', url)
+        self.assertIn('fecha=28-11-2026', url)
+        self.assertIn('importe=11500.00', url)
+
+    def test_una_rectificativa_lleva_el_importe_en_negativo(self):
+        from datetime import date
+        from decimal import Decimal
+
+        from apps.sales.verifactu import url_cotejo
+
+        url = url_cotejo(
+            'B26729731', 'R-2026-0001', date(2026, 11, 28),
+            Decimal('-11500.00'),
+        )
+        self.assertIn('importe=-11500.00', url)
+
+    def test_el_qr_es_un_png_valido(self):
+        from apps.sales.verifactu import qr_png
+
+        png = qr_png('https://www2.agenciatributaria.gob.es/wlpl/TIKE-CONT/ValidarQR?nif=B26729731')
+        self.assertTrue(png.startswith(b'\x89PNG'))
+
+    def test_la_imagen_va_incrustada_como_data_uri(self):
+        from apps.sales.verifactu import qr_data_uri
+
+        uri = qr_data_uri('https://example.com/qr')
+        self.assertTrue(uri.startswith('data:image/png;base64,'))
+
+    def test_el_contexto_de_la_factura_incluye_leyendas(self):
+        from datetime import date
+        from decimal import Decimal
+
+        from apps.sales.models import FacturaVenta
+        from apps.sales.verifactu import LEYENDA_NO_VERIFACTU, contexto_qr_factura
+
+        factura = FacturaVenta(
+            codigo_factura='FACT-2026-0001',
+            tipo_factura='ORDINARIA',
+            fecha_operacion=date(2026, 11, 28),
+            cliente_nif='12345678A',
+            precio_venta_total=Decimal('11500.00'),
+            base_imponible_rebu=Decimal('2768.60'),
+            iva_repercutido=Decimal('581.41'),
+            hash_verifactu='a' * 64,
+        )
+
+        contexto = contexto_qr_factura(factura)
+
+        self.assertEqual(contexto['qr_leyenda_no_verifactu'], LEYENDA_NO_VERIFACTU)
+        self.assertIn('numserie=FACT-2026-0001', contexto['qr_url'])
+        self.assertTrue(contexto['qr_imagen'].startswith('data:image/png;base64,'))

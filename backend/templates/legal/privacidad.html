@@ -1,0 +1,87 @@
+{% extends "legal/base_legal.html" %}
+{% block title %}Política de privacidad{% endblock %}
+
+{% block contenido %}
+<h1>Política de privacidad</h1>
+<p class="aviso">
+    Plantilla estándar conforme al Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD).
+    Complete el nombre del delegado de protección de datos si lo hubiera y valídela con su asesoría.
+</p>
+
+<h2>1. Responsable del tratamiento</h2>
+<ul>
+    <li><strong>Responsable:</strong> {{ empresa.nombre }}</li>
+    <li><strong>NIF:</strong> {{ empresa.nif }}</li>
+    <li><strong>Domicilio:</strong> {{ empresa.domicilio }}, {{ empresa.cp }} {{ empresa.ciudad }} ({{ empresa.provincia }}), {{ empresa.pais }}</li>
+    <li><strong>Correo electrónico:</strong> {{ empresa.email }}</li>
+    <li><strong>Teléfono:</strong> {{ empresa.telefono }}</li>
+</ul>
+
+<h2>2. Finalidades del tratamiento</h2>
+<table>
+    <tr>
+        <th>Finalidad</th>
+        <th>Datos</th>
+        <th>Base jurídica</th>
+        <th>Conservación</th>
+    </tr>
+    <tr>
+        <td>Atender consultas y solicitudes de cita o tasación</td>
+        <td>Nombre, teléfono, correo, datos del vehículo</td>
+        <td>Consentimiento del interesado (art. 6.1.a RGPD)</td>
+        <td>Mientras dure la gestión y 1 año después</td>
+    </tr>
+    <tr>
+        <td>Compraventa de vehículos, garantías y posventa</td>
+        <td>Datos identificativos, fiscales, de pago y del vehículo</td>
+        <td>Ejecución de contrato (art. 6.1.b) y obligación legal (art. 6.1.c)</td>
+        <td>Según plazos fiscales y de garantía (mínimo 6 años)</td>
+    </tr>
+    <tr>
+        <td>Facturación y obligaciones contables y fiscales</td>
+        <td>Datos fiscales y de facturación</td>
+        <td>Obligación legal (art. 6.1.c RGPD)</td>
+        <td>6 años (Código de Comercio) y 4 años (Ley General Tributaria)</td>
+    </tr>
+    <tr>
+        <td>Envío de comunicaciones comerciales</td>
+        <td>Correo y teléfono</td>
+        <td>Consentimiento (art. 6.1.a) o interés legítimo si existe relación previa</td>
+        <td>Hasta que se revoque el consentimiento</td>
+    </tr>
+</table>
+
+<h2>3. Destinatarios</h2>
+<p>
+    Los datos podrán comunicarse a la gestoría contable y fiscal, a la entidad financiera o aseguradora
+    cuando el cliente solicite financiación o seguro, a la Dirección General de Tráfico para la
+    transferencia del vehículo, y a la Agencia Estatal de Administración Tributaria y demás
+    administraciones cuando exista obligación legal. No se realizan transferencias internacionales sin
+    garantías adecuadas.
+</p>
+
+<h2>4. Derechos de las personas</h2>
+<p>
+    Puede ejercer los derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento
+    y portabilidad escribiendo a <strong>{{ empresa.email }}</strong>, acreditando su identidad. También
+    puede reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).
+</p>
+
+<h2>5. Seguridad</h2>
+<p>
+    {{ empresa.nombre_comercial }} aplica medidas técnicas y organizativas para proteger los datos:
+    control de acceso por roles, cifrado en tránsito (HTTPS), registro de accesos y copias de seguridad.
+</p>
+
+<h2>6. Menores de edad</h2>
+<p>
+    Los servicios de esta web no están dirigidos a menores de 14 años. Si detectamos datos de un menor sin
+    autorización, se eliminarán.
+</p>
+
+<h2>7. Cambios en esta política</h2>
+<p>
+    Esta política puede actualizarse para adaptarse a cambios normativos. La versión vigente es la
+    publicada en esta página.
+</p>
+{% endblock %}
